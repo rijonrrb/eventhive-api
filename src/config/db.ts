@@ -19,6 +19,7 @@ export const initDB = async () => {
         CHECK (role IN ('attendee', 'organizer'))
       )
     `);
+    console.log("Users table is created.");
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS events (
@@ -38,6 +39,7 @@ export const initDB = async () => {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    console.log("Events table is created.");
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS bookings (
@@ -52,6 +54,7 @@ export const initDB = async () => {
         CHECK (status IN ('confirmed', 'cancelled'))
       )
     `);
+    console.log("Bookings table is created.");
 
     console.log("Database connected!!");
   } catch (error) {
