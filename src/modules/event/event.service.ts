@@ -126,7 +126,7 @@ const getSingleEvent = async (id: string) => {
     return result.rows[0];
 };
 
-const updateEvent = async (id: number, payload: IUpdateEventPayload,user: AuthenticatedUser) => {
+const updateEvent = async (id: string, payload: IUpdateEventPayload,user: AuthenticatedUser) => {
     const eventId = Number(id);
 
     if (!Number.isInteger(eventId) || eventId < 1) {
@@ -294,7 +294,7 @@ const updateEvent = async (id: number, payload: IUpdateEventPayload,user: Authen
     return result.rows[0];
 };
 
-const deleteEvent = async (id: number, user: AuthenticatedUser) => {
+const deleteEvent = async (id: string, user: AuthenticatedUser) => {
     const eventId = Number(id);
 
     if (!Number.isInteger(eventId) || eventId < 1) {

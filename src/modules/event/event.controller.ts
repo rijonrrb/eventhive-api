@@ -2,11 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { AppError } from "../../utils/appError";
 import { eventService } from "./event.service";
 
-const createEvent = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+const createEvent = async (req: Request, res: Response, next: NextFunction) => {
   try {
     if (!req.user) {
       throw new AppError("Unauthorized access", 401);
@@ -23,11 +19,7 @@ const createEvent = async (
   }
 };
 
-const getAllEvents = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+const getAllEvents = async (req: Request, res: Response,next: NextFunction) => {
   try {
     const search = req.query.search;
     
@@ -48,11 +40,7 @@ const getAllEvents = async (
   }
 };
 
-const getSingleEvent = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+const getSingleEvent = async (req: Request, res: Response,next: NextFunction) => {
   try {
     const { id } = req.params;
     const event = await eventService.getSingleEvent(id as string);
@@ -66,8 +54,55 @@ const getSingleEvent = async (
   }
 };
 
+const updateEvent = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    if (!req.user) {
+      throw new AppError("Unauthorized access", 401);
+    }
+
+    const { id } = req.params;
+    const event = await eventService.updateEvent(
+      id as string,
+      req.body,
+      req.user,
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Event updated successfully",
+      data: event,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const deleteEvent = async (req: Request,res: Response, next: NextFunction,) => {
+  try {
+    if (!req.user) {
+      throw new AppError("Unauthorized access", 401);
+    }
+
+    const { id } = req.params;
+    await eventService.deleteEvent(
+      id as string,
+      req.user,
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Event deleted successfully",
+      data: null,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const eventController = {
     createEvent,
     getAllEvents,
     getSingleEvent,
+    updateEvent,
+    deleteEvent,
 };
