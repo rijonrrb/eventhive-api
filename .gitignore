@@ -2,3 +2,5 @@
 /node_modules
 .env
 /package-lock.json
+/tsup.config.ts
+/vercel.json
