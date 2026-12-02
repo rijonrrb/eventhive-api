@@ -29,5 +29,5 @@ const loginUser = async (req: Request, res: Response, next: NextFunction) => {
 
 export const authController = {
   signupUser,
-  loginUser,
+  loginUser
 };

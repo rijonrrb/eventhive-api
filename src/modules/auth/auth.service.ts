@@ -110,5 +110,5 @@ const loginUser = async (payload: ILoginPayload) => {
 
 export const authService = {
   createUserIntoDB,
-  loginUser,
+  loginUser
 };

@@ -68,6 +68,87 @@ const createBooking = async (payload: ICreateBookingPayload, user: Authenticated
     return bookingResult.rows[0];
 };
 
+const getUserBookings = async (userId: number) => {
+    const result = await pool.query(`
+        SELECT b.id, b.event_id, e.title, e.date, e.location,
+            b.tickets_booked, b.total_price, b.status, b.created_at
+        FROM bookings b JOIN events e ON e.id = b.event_id
+        WHERE b.attendee_id = $1 ORDER BY b.created_at DESC`,
+        [userId],
+    );
+
+    const bookings = result.rows.map((booking) => {
+        return {
+        id: booking.id,
+        event: {
+            id: booking.event_id,
+            title: booking.title,
+            date: booking.date,
+            location: booking.location,
+        },
+        tickets_booked: booking.tickets_booked,
+        total_price: booking.total_price,
+        status: booking.status,
+        created_at: booking.created_at,
+        };
+    });
+
+    return bookings;
+};
+
+const cancelBooking = async (id: string, user: AuthenticatedUser) => {
+    const bookingId = Number(id);
+
+    if (!Number.isInteger(bookingId) || bookingId < 1) {
+        throw new AppError("Validation Error", 400, [
+        { field: "id", message: "Must be a positive integer" },
+        ]);
+    }
+
+    const bookingResult = await pool.query(
+        "SELECT id, event_id, attendee_id, tickets_booked, total_price, status, created_at FROM bookings WHERE id = $1",
+        [bookingId],
+    );
+
+    if (bookingResult.rows.length === 0) {
+        throw new AppError("Booking not found", 404);
+    }
+
+    const booking = bookingResult.rows[0];
+
+    if (booking.attendee_id !== user.id) {
+        throw new AppError("Forbidden", 403);
+    }
+
+    if (booking.status === "cancelled") {
+        throw new AppError("Booking is already cancelled", 409);
+    }
+
+    const eventResult = await pool.query(
+        "SELECT date FROM events WHERE id = $1",
+        [booking.event_id],
+    );
+
+    if (new Date(eventResult.rows[0].date).getTime() <= Date.now()) {
+        throw new AppError("Cannot cancel a booking after the event has started", 400);
+    }
+
+    const cancelledResult = await pool.query(`
+        UPDATE bookings SET status = $2, updated_at = NOW() WHERE id = $1
+        RETURNING id, event_id, attendee_id, tickets_booked, total_price, status, created_at, updated_at`,
+        [bookingId, "cancelled"],
+    );
+
+    await pool.query(`
+        UPDATE events SET available_seats = available_seats + $1, updated_at = NOW() WHERE id = $2`,
+        [booking.tickets_booked, booking.event_id],
+    );
+
+    return cancelledResult.rows[0];
+};
+
 export const bookingService = {
-  createBooking
+  createBooking,
+  getUserBookings,
+  cancelBooking
 };
