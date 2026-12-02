@@ -45,13 +45,9 @@ const createEvent = async (payload: ICreateEventPayload, organizerId: number) =>
     }
 
     const result = await pool.query(`
-        INSERT INTO events (
-        title, description, category, date, location,
-        total_seats, available_seats, price, organizer_id
-        )
-        VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8)
-        RETURNING *
-        `,
+        INSERT INTO events (title, description, category, date, location,
+        total_seats, available_seats, price, organizer_id)
+        VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8) RETURNING *`,
         [
             title,
             description,
@@ -69,15 +65,11 @@ const createEvent = async (payload: ICreateEventPayload, organizerId: number) =>
 
 const getAllEvents = async (search?: string) => {
     if (search) {
-        const result = await pool.query(
-        `
+        const result = await pool.query(`
         SELECT id, title, description, category, date, location,
                 total_seats, available_seats, price, organizer_id,
                 created_at, updated_at
-        FROM events
-        WHERE title ILIKE $1 OR description ILIKE $1
-        ORDER BY created_at DESC
-        `,
+        FROM events WHERE title ILIKE $1 OR description ILIKE $1 ORDER BY created_at DESC`,
         [`%${search}%`],
         );
 
@@ -88,9 +80,7 @@ const getAllEvents = async (search?: string) => {
         SELECT id, title, description, category, date, location,
             total_seats, available_seats, price, organizer_id,
             created_at, updated_at
-        FROM events
-        ORDER BY created_at DESC
-    `);
+        FROM events ORDER BY created_at DESC`);
 
     return result.rows;
 };
@@ -112,10 +102,7 @@ const getSingleEvent = async (id: string) => {
                 'email', u.email
             ) AS organizer,
             e.created_at, e.updated_at
-        FROM events e
-        JOIN users u ON u.id = e.organizer_id
-        WHERE e.id = $1
-        `,
+        FROM events e JOIN users u ON u.id = e.organizer_id WHERE e.id = $1`,
         [id],
     );
 
@@ -260,8 +247,7 @@ const updateEvent = async (id: string, payload: IUpdateEventPayload,user: Authen
 
     if (total_seats) {
         const soldResult = await pool.query(
-        "SELECT COALESCE(SUM(tickets_booked), 0) AS tickets_sold " +
-            "FROM bookings WHERE event_id = $1 AND status = 'confirmed'",
+        "SELECT COALESCE(SUM(tickets_booked), 0) AS tickets_sold FROM bookings WHERE event_id = $1 AND status = 'confirmed'",
         [eventId],
         );
         const availableSeats =
@@ -287,8 +273,7 @@ const updateEvent = async (id: string, payload: IUpdateEventPayload,user: Authen
         setClause +
         ", updated_at = NOW() WHERE id = $" +
         queryValues.length +
-        " RETURNING id, title, description, category, date, location, " +
-        "total_seats, available_seats, price, organizer_id, created_at, updated_at";
+        " RETURNING id, title, description, category, date, location, total_seats, available_seats, price, organizer_id, created_at, updated_at";
 
     const result = await pool.query(updateQuery, queryValues);
     return result.rows[0];
@@ -317,11 +302,8 @@ const deleteEvent = async (id: string, user: AuthenticatedUser) => {
     }
 
     const bookingResult = await pool.query(`
-        SELECT 1
-        FROM bookings
-        WHERE event_id = $1 AND status = 'confirmed'
-        LIMIT 1
-        `,
+        SELECT 1 FROM bookings
+        WHERE event_id = $1 AND status = 'confirmed' LIMIT 1`,
         [eventId],
     );
 
