@@ -28,8 +28,10 @@ complete/
 
 ## Links
 
-- **Live API:** <<URL>>.
-- **Interview video:** <<URL>>, <<URL>>.
+- **Live API:** https://ph-eventhive-api.vercel.app.
+- **Interview video:** 
+video 1 : https://drive.google.com/file/d/1Wa6Dpa4gGHZW-U0Tt6exl_-mkkmeQxkG/view?usp=sharing
+video 2 : https://drive.google.com/file/d/1xLpGtVtlIk4q_vqwzhwp3Hc_J8Kr1Dst/view?usp=sharing
 
 ## Getting Started
 
@@ -72,7 +74,7 @@ Keep your real `.env` private. Replace the database placeholders with your Neon 
 
 ```text
 Local: http://localhost:8000/api/v1
-Live:  <<URL>>
+Live:  https://ph-eventhive-api.vercel.app/api/v1
 ```
 
 ### Authentication
